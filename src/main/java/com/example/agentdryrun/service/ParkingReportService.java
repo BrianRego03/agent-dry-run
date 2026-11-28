@@ -82,9 +82,9 @@ public class ParkingReportService {
         report.setReporter(reporter);
         report.setVehicle(vehicle);
         report.setSubmittedAt(Instant.now());
-        report.setStatus(ReportStatus.PENDING_REVIEW);
+        report.setStatus(ReportStatus.OPEN);
         report.setVerificationStatus(VerificationStatus.PENDING);
-        report.setClearanceStatus(ClearanceStatus.NOT_CLEARED);
+        report.setClearanceStatus(ClearanceStatus.CLEARANCE_PENDING);
         ParkingReport saved = parkingReportRepository.save(report);
         return parkingReportMapper.toDto(saved);
     }

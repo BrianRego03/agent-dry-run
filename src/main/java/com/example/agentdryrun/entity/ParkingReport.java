@@ -61,7 +61,7 @@ public class ParkingReport {
 
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false, length = 32)
-    private ReportStatus status = ReportStatus.PENDING_REVIEW;
+    private ReportStatus status = ReportStatus.OPEN;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "verification_status", nullable = false, length = 32)
@@ -69,7 +69,7 @@ public class ParkingReport {
 
     @Enumerated(EnumType.STRING)
     @Column(name = "clearance_status", nullable = false, length = 32)
-    private ClearanceStatus clearanceStatus = ClearanceStatus.NOT_CLEARED;
+    private ClearanceStatus clearanceStatus = ClearanceStatus.CLEARANCE_PENDING;
 
     public ParkingReport() {
     }
@@ -97,9 +97,9 @@ public class ParkingReport {
         this.description = description;
         this.reportedAt = reportedAt;
         this.submittedAt = Instant.now();
-        this.status = ReportStatus.PENDING_REVIEW;
+        this.status = ReportStatus.OPEN;
         this.verificationStatus = VerificationStatus.PENDING;
-        this.clearanceStatus = ClearanceStatus.NOT_CLEARED;
+        this.clearanceStatus = ClearanceStatus.CLEARANCE_PENDING;
     }
 
     public Long getReportId() {
