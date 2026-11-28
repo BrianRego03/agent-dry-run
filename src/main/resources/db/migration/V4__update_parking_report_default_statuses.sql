@@ -1,0 +1,3 @@
+ALTER TABLE parking_report
+    ALTER COLUMN status SET DEFAULT 'OPEN',
+    ALTER COLUMN clearance_status SET DEFAULT 'CLEARANCE_PENDING';
