@@ -85,9 +85,9 @@ class ParkingReportControllerTest {
         dto.setDescription("Parked on footpath");
         dto.setReportedAt(Instant.parse("2026-11-28T10:15:30Z"));
         dto.setSubmittedAt(Instant.parse("2026-11-28T10:16:00Z"));
-        dto.setStatus(ReportStatus.PENDING_REVIEW);
+        dto.setStatus(ReportStatus.OPEN);
         dto.setVerificationStatus(VerificationStatus.PENDING);
-        dto.setClearanceStatus(ClearanceStatus.NOT_CLEARED);
+        dto.setClearanceStatus(ClearanceStatus.CLEARANCE_PENDING);
         return dto;
     }
 
@@ -121,7 +121,7 @@ class ParkingReportControllerTest {
                 .andExpect(jsonPath("$.reporterId").value(1))
                 .andExpect(jsonPath("$.vehicle.registrationNumber").value("MH12AB1234"))
                 .andExpect(jsonPath("$.violationType").value("PARKING_ON_FOOTPATH"))
-                .andExpect(jsonPath("$.status").value("PENDING_REVIEW"));
+                .andExpect(jsonPath("$.status").value("OPEN"));
 
         verify(parkingReportService).registerReportWithExistingVehicle(eq(1), any(CreateParkingReportRequest.class));
     }
@@ -218,7 +218,7 @@ class ParkingReportControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.reportId").value(10))
                 .andExpect(jsonPath("$.vehicle.registrationNumber").value("MH12AB1234"))
-                .andExpect(jsonPath("$.clearanceStatus").value("NOT_CLEARED"));
+                .andExpect(jsonPath("$.clearanceStatus").value("CLEARANCE_PENDING"));
 
         verify(parkingReportService).getById(10L);
     }

@@ -68,9 +68,9 @@ class ParkingReportRepositoryTest {
         assertThat(found.get().getViolationType()).isEqualTo(ViolationType.PARKING_ON_FOOTPATH);
         assertThat(found.get().getReportedAt()).isEqualTo(reportedAt);
         assertThat(found.get().getSubmittedAt()).isNotNull();
-        assertThat(found.get().getStatus()).isEqualTo(ReportStatus.PENDING_REVIEW);
+        assertThat(found.get().getStatus()).isEqualTo(ReportStatus.OPEN);
         assertThat(found.get().getVerificationStatus()).isEqualTo(VerificationStatus.PENDING);
-        assertThat(found.get().getClearanceStatus()).isEqualTo(ClearanceStatus.NOT_CLEARED);
+        assertThat(found.get().getClearanceStatus()).isEqualTo(ClearanceStatus.CLEARANCE_PENDING);
     }
 
     @Test
@@ -105,9 +105,9 @@ class ParkingReportRepositoryTest {
                 "Blocking residential gate",
                 Instant.parse("2026-11-28T12:00:00Z")
         );
-        verifiedReport.setStatus(ReportStatus.OPEN);
+        verifiedReport.setStatus(ReportStatus.CLOSED);
         verifiedReport.setVerificationStatus(VerificationStatus.VERIFIED);
-        verifiedReport.setClearanceStatus(ClearanceStatus.CLEARANCE_PENDING);
+        verifiedReport.setClearanceStatus(ClearanceStatus.CLEARED);
 
         parkingReportRepository.saveAndFlush(unresolvedReport);
         parkingReportRepository.saveAndFlush(verifiedReport);
@@ -119,13 +119,13 @@ class ParkingReportRepositoryTest {
         assertThat(byVehicle).hasSize(1);
         assertThat(byVehicle.get(0).getViolationType()).isEqualTo(ViolationType.BLOCKING_DRIVEWAY);
 
-        assertThat(parkingReportRepository.findByStatus(ReportStatus.OPEN))
+        assertThat(parkingReportRepository.findByStatus(ReportStatus.CLOSED))
                 .extracting(ParkingReport::getAddress)
                 .contains("Indiranagar 100 Feet Road, Bengaluru");
         assertThat(parkingReportRepository.findByVerificationStatus(VerificationStatus.VERIFIED))
                 .extracting(ParkingReport::getViolationType)
                 .contains(ViolationType.BLOCKING_DRIVEWAY);
-        assertThat(parkingReportRepository.findByClearanceStatus(ClearanceStatus.CLEARANCE_PENDING))
+        assertThat(parkingReportRepository.findByClearanceStatus(ClearanceStatus.CLEARED))
                 .hasSize(1);
         assertThat(parkingReportRepository.findByViolationType(ViolationType.NO_PARKING_ZONE))
                 .extracting(ParkingReport::getVehicle)

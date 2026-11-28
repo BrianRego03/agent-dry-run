@@ -91,9 +91,9 @@ class ParkingReportServiceTest {
         assertThat(saved.getReporter()).isSameAs(reporter);
         assertThat(saved.getVehicle()).isSameAs(vehicle);
         assertThat(saved.getSubmittedAt()).isNotNull();
-        assertThat(saved.getStatus()).isEqualTo(ReportStatus.PENDING_REVIEW);
+        assertThat(saved.getStatus()).isEqualTo(ReportStatus.OPEN);
         assertThat(saved.getVerificationStatus()).isEqualTo(VerificationStatus.PENDING);
-        assertThat(saved.getClearanceStatus()).isEqualTo(ClearanceStatus.NOT_CLEARED);
+        assertThat(saved.getClearanceStatus()).isEqualTo(ClearanceStatus.CLEARANCE_PENDING);
         assertThat(result).isSameAs(expectedDto);
     }
 
