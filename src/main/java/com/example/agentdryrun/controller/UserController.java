@@ -2,6 +2,10 @@ package com.example.agentdryrun.controller;
 
 import java.util.Map;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.security.SecurityRequirements;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -21,6 +25,7 @@ import com.example.agentdryrun.service.UserService;
 
 import jakarta.validation.Valid;
 
+@Tag(name = "Users", description = "User registration and account management")
 @RestController
 public class UserController {
     private final UserService userService;
@@ -36,11 +41,17 @@ public class UserController {
         this.passwordEncoder = passwordEncoder;
     }
 
+    @Operation(summary = "Health check", description = "Returns a simple welcome string; no authentication required")
+    @ApiResponse(responseCode = "200", description = "Service is up")
     @GetMapping("/test")
     public String hello() {
         return "Hello! Welcome to my Spring Boot application.";
     }
 
+    @Operation(summary = "Register a new user", description = "Creates a user account; no authentication required")
+    @ApiResponse(responseCode = "201", description = "User created")
+    @ApiResponse(responseCode = "400", description = "Email already in use or validation failed")
+    @SecurityRequirements
     @PostMapping("/users")
     public ResponseEntity<?> registerUser(@Valid @RequestBody RegisterUserRequest registerUserRequest,
                                                             UriComponentsBuilder uriBuilder) {
@@ -64,6 +75,11 @@ public class UserController {
 
     }
 
+    @Operation(summary = "Change password", description = "Changes the password for a user given the old and new passwords")
+    @ApiResponse(responseCode = "204", description = "Password changed successfully")
+    @ApiResponse(responseCode = "400", description = "New password is blank")
+    @ApiResponse(responseCode = "401", description = "Old password incorrect")
+    @ApiResponse(responseCode = "404", description = "User not found")
     @PostMapping("/users/{id}/change-password")
     public ResponseEntity<?> changePassword(@PathVariable int id,
                                             @RequestBody ChangePasswordRequest passwordRequest){

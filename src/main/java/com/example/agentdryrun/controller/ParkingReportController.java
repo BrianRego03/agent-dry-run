@@ -4,6 +4,9 @@ import com.example.agentdryrun.dtos.CreateParkingReportRequest;
 import com.example.agentdryrun.dtos.CreateParkingReportWithVehicleRequest;
 import com.example.agentdryrun.dtos.ParkingReportDto;
 import com.example.agentdryrun.service.ParkingReportService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -22,6 +25,7 @@ import java.net.URI;
 import java.util.List;
 import java.util.Map;
 
+@Tag(name = "Parking Reports", description = "Submit and retrieve parking violation reports")
 @RestController
 @RequestMapping("/parking-reports")
 public class ParkingReportController {
@@ -31,6 +35,11 @@ public class ParkingReportController {
         this.parkingReportService = parkingReportService;
     }
 
+    @Operation(summary = "Submit report — existing vehicle",
+            description = "Creates a parking violation report linked to a vehicle already in the system")
+    @ApiResponse(responseCode = "201", description = "Report created")
+    @ApiResponse(responseCode = "400", description = "Invalid request or vehicle not found")
+    @ApiResponse(responseCode = "401", description = "Unauthorized")
     @PostMapping("/existing-vehicle")
     public ResponseEntity<ParkingReportDto> registerWithExistingVehicle(
             @Valid @RequestBody CreateParkingReportRequest request,
@@ -42,6 +51,11 @@ public class ParkingReportController {
         return createdResponse(created, uriBuilder);
     }
 
+    @Operation(summary = "Submit report — new vehicle",
+            description = "Creates a parking violation report and registers a new vehicle in a single request")
+    @ApiResponse(responseCode = "201", description = "Report and vehicle created")
+    @ApiResponse(responseCode = "400", description = "Invalid request or vehicle registration already exists")
+    @ApiResponse(responseCode = "401", description = "Unauthorized")
     @PostMapping("/new-vehicle")
     public ResponseEntity<ParkingReportDto> registerWithNewVehicle(
             @Valid @RequestBody CreateParkingReportWithVehicleRequest request,
@@ -53,11 +67,18 @@ public class ParkingReportController {
         return createdResponse(created, uriBuilder);
     }
 
+    @Operation(summary = "Get report by ID", description = "Fetches a single parking report by its ID")
+    @ApiResponse(responseCode = "200", description = "Report found")
+    @ApiResponse(responseCode = "404", description = "Report not found")
+    @ApiResponse(responseCode = "401", description = "Unauthorized")
     @GetMapping("/{id}")
     public ResponseEntity<ParkingReportDto> getReportById(@PathVariable Long id) {
         return ResponseEntity.ok(parkingReportService.getById(id));
     }
 
+    @Operation(summary = "Get my reports", description = "Returns all parking reports submitted by the currently authenticated user")
+    @ApiResponse(responseCode = "200", description = "List of reports returned (may be empty)")
+    @ApiResponse(responseCode = "401", description = "Unauthorized")
     @GetMapping("/my")
     public ResponseEntity<List<ParkingReportDto>> getMyReports(Authentication authentication) {
         int reporterId = resolveReporterId(authentication);
