@@ -126,10 +126,11 @@ public class AuthController {
     @PostMapping("/logout")
     public ResponseEntity<Void> logout(HttpServletResponse response) {
 
-        Cookie cookie = new Cookie("refreshToken", null);
+        Cookie cookie = new Cookie("refreshToken", "");
         cookie.setHttpOnly(true);
         cookie.setPath("/auth");
         cookie.setMaxAge(0);
+        cookie.setSecure(false);
 
         response.addCookie(cookie);
 
