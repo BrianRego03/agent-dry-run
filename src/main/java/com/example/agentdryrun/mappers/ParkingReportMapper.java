@@ -1,11 +1,13 @@
 package com.example.agentdryrun.mappers;
 
-import com.example.agentdryrun.dtos.BaseParkingReportRequest;
-import com.example.agentdryrun.dtos.ParkingReportDto;
-import com.example.agentdryrun.entity.ParkingReport;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.NullValuePropertyMappingStrategy;
+
+import com.example.agentdryrun.dtos.BaseParkingReportRequest;
+import com.example.agentdryrun.dtos.OpenParkingReportDto;
+import com.example.agentdryrun.dtos.ParkingReportDto;
+import com.example.agentdryrun.entity.ParkingReport;
 
 @Mapper(
         componentModel = "spring",
@@ -23,4 +25,6 @@ public interface ParkingReportMapper {
     @Mapping(target = "verificationStatus", ignore = true)
     @Mapping(target = "clearanceStatus", ignore = true)
     ParkingReport toEntity(BaseParkingReportRequest request);
+
+    OpenParkingReportDto toOpenParkingReportDto(ParkingReport report);
 }
