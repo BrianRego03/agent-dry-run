@@ -1,11 +1,5 @@
 package com.example.agentdryrun.service;
 
-import com.example.agentdryrun.entity.Vehicle;
-import com.example.agentdryrun.repository.VehicleRepository;
-import jakarta.transaction.Transactional;
-import org.springframework.data.domain.Sort;
-import org.springframework.stereotype.Service;
-
 import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.format.DateTimeParseException;
@@ -13,12 +7,35 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 
+import org.springframework.data.domain.Sort;
+import org.springframework.stereotype.Service;
+
+import com.example.agentdryrun.dtos.OpenParkingReportDto;
+import com.example.agentdryrun.dtos.VehicleLookupDto;
+import com.example.agentdryrun.entity.ParkingReport;
+import com.example.agentdryrun.entity.ReportStatus;
+import com.example.agentdryrun.entity.Vehicle;
+import com.example.agentdryrun.mappers.ParkingReportMapper;
+import com.example.agentdryrun.mappers.VehicleMapper;
+import com.example.agentdryrun.repository.ParkingReportRepository;
+import com.example.agentdryrun.repository.VehicleRepository;
+
+import jakarta.transaction.Transactional;
+
 @Service
 public class VehicleService {
     private final VehicleRepository vehicleRepository;
+    private final ParkingReportRepository parkingReportRepository;
+    private final VehicleMapper vehicleMapper;
+    private final ParkingReportMapper parkingReportMapper;
 
-    public VehicleService(VehicleRepository vehicleRepository) {
+    public VehicleService(VehicleRepository vehicleRepository,ParkingReportRepository parkingReportRepository,
+        VehicleMapper vehicleMapper, ParkingReportMapper parkingReportMapper
+    ) {
         this.vehicleRepository = vehicleRepository;
+        this.parkingReportRepository=parkingReportRepository;
+        this.parkingReportMapper = parkingReportMapper;
+        this.vehicleMapper = vehicleMapper;
     }
 
     @Transactional
@@ -92,5 +109,34 @@ public class VehicleService {
         } catch (DateTimeParseException ex) {
             throw new IllegalArgumentException("Invalid ISO-8601 timestamp for occurredAt: " + occurredAt, ex);
         }
+    }
+
+    public Optional<VehicleLookupDto> getVehicleLookup(String registrationNumber) {
+
+        Optional<Vehicle> vehicleOptional = getByRegistrationNumber(registrationNumber);
+
+        if (vehicleOptional.isEmpty()) {
+            return Optional.empty();
+        }
+
+        Vehicle vehicle = vehicleOptional.get();
+
+        List<OpenParkingReportDto> openReports = getOpenReports(vehicle.getVehicleId());
+
+        VehicleLookupDto dto = vehicleMapper.toLookupDto(vehicle);
+        dto.setOpenReports(openReports);
+
+        return Optional.of(dto);
+    }
+
+    private List<OpenParkingReportDto> getOpenReports(Long vehicleId) {
+
+        List<ParkingReport> reports = parkingReportRepository.findByVehicleVehicleIdAndStatus(
+                vehicleId,
+                ReportStatus.OPEN);
+
+        return reports.stream()
+                .map(parkingReportMapper::toOpenParkingReportDto)
+                .toList();
     }
 }
