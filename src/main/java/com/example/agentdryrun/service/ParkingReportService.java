@@ -1,8 +1,14 @@
 package com.example.agentdryrun.service;
 
+import java.time.Instant;
+import java.util.List;
+
+import org.springframework.stereotype.Service;
+
 import com.example.agentdryrun.dtos.BaseParkingReportRequest;
 import com.example.agentdryrun.dtos.CreateParkingReportRequest;
 import com.example.agentdryrun.dtos.CreateParkingReportWithVehicleRequest;
+import com.example.agentdryrun.dtos.NearbyParkingReportDto;
 import com.example.agentdryrun.dtos.ParkingReportDto;
 import com.example.agentdryrun.dtos.RegisterVehicleRequest;
 import com.example.agentdryrun.entity.ClearanceStatus;
@@ -14,12 +20,9 @@ import com.example.agentdryrun.entity.VerificationStatus;
 import com.example.agentdryrun.mappers.ParkingReportMapper;
 import com.example.agentdryrun.repository.ParkingReportRepository;
 import com.example.agentdryrun.repository.UserRepository;
+
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
-import org.springframework.stereotype.Service;
-
-import java.time.Instant;
-import java.util.List;
 
 @Service
 public class ParkingReportService {
@@ -93,4 +96,47 @@ public class ParkingReportService {
         return userRepository.findById(reporterId)
                 .orElseThrow(() -> new EntityNotFoundException("Reporter not found: " + reporterId));
     }
+
+
+    public List<NearbyParkingReportDto> getNearbyReports(
+            double latitude,
+            double longitude,
+            double radiusMeters,
+            int limit) {
+
+        if (latitude < -90 || latitude > 90) {
+            throw new IllegalArgumentException("Invalid latitude");
+        }
+
+        if (longitude < -180 || longitude > 180) {
+            throw new IllegalArgumentException("Invalid longitude");
+        }
+
+        if (radiusMeters <= 0 || radiusMeters > 50000) {
+            throw new IllegalArgumentException(
+                    "Radius must be between 1 and 50000 metres");
+        }
+
+        if (limit < 1 || limit > 100) {
+            throw new IllegalArgumentException(
+                    "Limit must be between 1 and 100");
+        }
+
+        return parkingReportRepository.findNearbyReports(
+                latitude,
+                longitude,
+                radiusMeters,
+                limit).stream()
+                .map(report -> new NearbyParkingReportDto(
+                        report.getReportId(),
+                        report.getLatitude(),
+                        report.getLongitude(),
+                        report.getAddress(),
+                        report.getViolationType(),
+                        report.getDescription(),
+                        report.getDistanceMeters()))
+                .toList();
+    }
+
+    
 }
