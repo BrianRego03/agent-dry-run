@@ -1,14 +1,9 @@
 package com.example.agentdryrun.controller;
 
-import com.example.agentdryrun.dtos.CreateParkingReportRequest;
-import com.example.agentdryrun.dtos.CreateParkingReportWithVehicleRequest;
-import com.example.agentdryrun.dtos.ParkingReportDto;
-import com.example.agentdryrun.service.ParkingReportService;
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.tags.Tag;
-import jakarta.persistence.EntityNotFoundException;
-import jakarta.validation.Valid;
+import java.net.URI;
+import java.util.List;
+import java.util.Map;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -18,12 +13,21 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.util.UriComponentsBuilder;
 
-import java.net.URI;
-import java.util.List;
-import java.util.Map;
+import com.example.agentdryrun.dtos.CreateParkingReportRequest;
+import com.example.agentdryrun.dtos.CreateParkingReportWithVehicleRequest;
+import com.example.agentdryrun.dtos.NearbyParkingReportDto;
+import com.example.agentdryrun.dtos.ParkingReportDto;
+import com.example.agentdryrun.service.ParkingReportService;
+
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.persistence.EntityNotFoundException;
+import jakarta.validation.Valid;
 
 @Tag(name = "Parking Reports", description = "Submit and retrieve parking violation reports")
 @RestController
@@ -84,6 +88,25 @@ public class ParkingReportController {
         int reporterId = resolveReporterId(authentication);
         return ResponseEntity.ok(parkingReportService.getReportsByReporter(reporterId));
     }
+
+
+    @Operation(summary = "Get nearby parking reports", description = "Returns open parking reports ordered by proximity to supplied coordinates")
+    @ApiResponse(responseCode = "200", description = "Nearby reports returned")
+    @GetMapping("/nearby")
+    public ResponseEntity<List<NearbyParkingReportDto>> getNearbyReports(
+            @RequestParam double latitude,
+            @RequestParam double longitude,
+            @RequestParam(defaultValue = "5000") double radiusMeters,
+            @RequestParam(defaultValue = "20") int limit) {
+        return ResponseEntity.ok(
+                parkingReportService.getNearbyReports(
+                        latitude,
+                        longitude,
+                        radiusMeters,
+                        limit));
+    }
+
+
 
     @ExceptionHandler(EntityNotFoundException.class)
     public ResponseEntity<Map<String, String>> handleEntityNotFound(EntityNotFoundException ex) {
