@@ -3,6 +3,8 @@ package com.example.agentdryrun.repository;
 import java.util.List;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import com.example.agentdryrun.entity.ClearanceStatus;
 import com.example.agentdryrun.entity.ParkingReport;
@@ -26,4 +28,44 @@ public interface ParkingReportRepository extends JpaRepository<ParkingReport, Lo
     List<ParkingReport> findByVehicleVehicleIdAndStatus(
             Long vehicleId,
             ReportStatus status);
+
+
+    @Query(value = """
+            WITH user_location AS (
+                SELECT CAST(
+                    ST_SetSRID(
+                        ST_MakePoint(:longitude, :latitude),
+                        4326
+                    ) AS geography
+                ) AS location
+            )
+            SELECT
+                p.report_id AS reportId,
+                p.latitude AS latitude,
+                p.longitude AS longitude,
+                p.address AS address,
+                p.violation_type AS violationType,
+                p.description AS description,
+                ST_Distance(p.location, u.location) AS distanceMeters
+
+            FROM parking_report p
+            CROSS JOIN user_location u
+
+            WHERE p.location IS NOT NULL
+              AND p.status = 'OPEN'
+              AND ST_DWithin(
+                  p.location,
+                  u.location,
+                  :radiusMeters
+              )
+
+            ORDER BY p.location <-> u.location
+
+            LIMIT :limit
+            """, nativeQuery = true)
+    List<NearbyParkingReportProjection> findNearbyReports(
+            @Param("latitude") double latitude,
+            @Param("longitude") double longitude,
+            @Param("radiusMeters") double radiusMeters,
+            @Param("limit") int limit);
 }
