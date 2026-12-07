@@ -56,4 +56,31 @@ public class ReportVoteService {
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "User not found"));
     }
+
+
+    private double validateVotingDistance(
+            Long reportId,
+            double latitude,
+            double longitude) {
+
+        Double distance = parkingReportRepository.calculateDistanceFromReport(
+                reportId,
+                latitude,
+                longitude);
+
+        if (distance == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.INTERNAL_SERVER_ERROR,
+                    "Could not calculate distance from report location");
+        }
+
+        if (distance > MAX_VOTING_DISTANCE_METERS) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "You must be within 100 metres of the incident to vote");
+        }
+
+        return distance;
+    }
+
 }
