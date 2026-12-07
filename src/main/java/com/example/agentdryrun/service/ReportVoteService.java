@@ -17,6 +17,9 @@ import com.example.agentdryrun.entity.ReportVote;
 import com.example.agentdryrun.entity.VoteStatus;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.example.agentdryrun.entity.VerificationStatus;
+import com.example.agentdryrun.entity.VoteType;
+
 @Service
 public class ReportVoteService {
 
@@ -132,8 +135,55 @@ public class ReportVoteService {
                 request.getLongitude(),
                 distance);
 
-        return reportVoteRepository.save(newVote);
+        ReportVote savedVote = reportVoteRepository.save(newVote);
+
+        updateReportStatusAfterVote(report);
+
+        return savedVote;
     }
+
+
+
+    private void updateReportStatusAfterVote(ParkingReport report) {
+
+        Long reportId = report.getReportId();
+
+        long legitVotes = reportVoteRepository
+                .countByReportReportIdAndVoteTypeAndVoteStatus(
+                        reportId,
+                        VoteType.LEGIT,
+                        VoteStatus.ACTIVE);
+
+        long bogusVotes = reportVoteRepository
+                .countByReportReportIdAndVoteTypeAndVoteStatus(
+                        reportId,
+                        VoteType.BOGUS,
+                        VoteStatus.ACTIVE);
+
+        // Both sides have significant support: moderator review.
+        if (legitVotes >= 3 && bogusVotes >= 3) {
+
+            report.setStatus(ReportStatus.PENDING_REVIEW);
+            report.setVerificationStatus(VerificationStatus.NEEDS_MODERATOR);
+        }
+
+        // Five or more LEGIT votes.
+        else if (legitVotes >= 5) {
+
+            report.setStatus(ReportStatus.CLOSED);
+            report.setVerificationStatus(VerificationStatus.VERIFIED);
+        }
+
+        // Five or more BOGUS votes.
+        else if (bogusVotes >= 5) {
+
+            report.setStatus(ReportStatus.CLOSED);
+            report.setVerificationStatus(VerificationStatus.REJECTED);
+        }
+
+        parkingReportRepository.save(report);
+    }
+
 
 
 }
