@@ -1,6 +1,7 @@
 package com.example.agentdryrun.repository;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -11,6 +12,11 @@ import com.example.agentdryrun.entity.ParkingReport;
 import com.example.agentdryrun.entity.ReportStatus;
 import com.example.agentdryrun.entity.VerificationStatus;
 import com.example.agentdryrun.entity.ViolationType;
+
+import jakarta.persistence.LockModeType;
+import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 public interface ParkingReportRepository extends JpaRepository<ParkingReport, Long> {
     List<ParkingReport> findByReporterId(int reporterId);
@@ -87,4 +93,10 @@ public interface ParkingReportRepository extends JpaRepository<ParkingReport, Lo
             @Param("reportId") Long reportId,
             @Param("latitude") double latitude,
             @Param("longitude") double longitude);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT p FROM ParkingReport p WHERE p.reportId = :reportId")
+    Optional<ParkingReport> findByIdForUpdate(
+            @Param("reportId") Long reportId);
+            
 }
