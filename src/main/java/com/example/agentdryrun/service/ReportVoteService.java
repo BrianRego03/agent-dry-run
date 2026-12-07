@@ -124,7 +124,7 @@ public class ReportVoteService {
             }
 
             oldVote.setVoteStatus(VoteStatus.INVALIDATED);
-            reportVoteRepository.save(oldVote);
+            reportVoteRepository.saveAndFlush(oldVote);
         }
 
         ReportVote newVote = new ReportVote(
