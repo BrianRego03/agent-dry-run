@@ -12,6 +12,11 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.example.agentdryrun.dtos.CreateReportVoteRequest;
+import com.example.agentdryrun.entity.ReportVote;
+import com.example.agentdryrun.entity.VoteStatus;
+import org.springframework.transaction.annotation.Transactional;
+
 @Service
 public class ReportVoteService {
 
@@ -82,5 +87,53 @@ public class ReportVoteService {
 
         return distance;
     }
+
+
+
+    @Transactional
+    public ReportVote submitVote(Long reportId, int userId, CreateReportVoteRequest request) {
+
+        ParkingReport report = findEligibleReport(reportId, userId);
+
+        User user = findUserOrThrow(userId);
+
+        double distance = validateVotingDistance(
+                reportId,
+                request.getLatitude(),
+                request.getLongitude());
+
+        // TODO: Check user's reputation and voting restrictions here.
+
+        var existingVote = reportVoteRepository
+                .findByReportReportIdAndUserIdAndVoteStatus(
+                        reportId,
+                        userId,
+                        VoteStatus.ACTIVE);
+
+        if (existingVote.isPresent()) {
+
+            ReportVote oldVote = existingVote.get();
+
+            if (oldVote.getVoteType() == request.getVoteType()) {
+                throw new ResponseStatusException(
+                        HttpStatus.CONFLICT,
+                        "You have already submitted this vote");
+            }
+
+            oldVote.setVoteStatus(VoteStatus.INVALIDATED);
+            reportVoteRepository.save(oldVote);
+        }
+
+        ReportVote newVote = new ReportVote(
+                report,
+                user,
+                request.getVoteType(),
+                request.getLatitude(),
+                request.getLongitude(),
+                distance);
+
+        return reportVoteRepository.save(newVote);
+    }
+
 
 }
