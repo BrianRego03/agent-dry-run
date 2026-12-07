@@ -22,6 +22,10 @@ public class CreateReportVoteRequest {
     @DecimalMax(value = "180.0")
     private Double longitude;
 
+    @NotNull(message = "GPS accuracy is required")
+    @DecimalMin(value = "0.0")
+    private Double accuracyMeters;
+
     public CreateReportVoteRequest() {
     }
 
@@ -47,5 +51,13 @@ public class CreateReportVoteRequest {
 
     public void setLongitude(Double longitude) {
         this.longitude = longitude;
+    }
+
+    public Double getAccuracyMeters() {
+        return accuracyMeters;
+    }
+
+    public void setAccuracyMeters(Double accuracyMeters) {
+        this.accuracyMeters = accuracyMeters;
     }
 }
