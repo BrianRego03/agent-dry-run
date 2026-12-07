@@ -1,10 +1,16 @@
 
 package com.example.agentdryrun.service;
 
+import com.example.agentdryrun.entity.ParkingReport;
+import com.example.agentdryrun.entity.User;
 import com.example.agentdryrun.repository.ReportVoteRepository;
 import com.example.agentdryrun.repository.ParkingReportRepository;
 import com.example.agentdryrun.repository.UserRepository;
+import com.example.agentdryrun.entity.ReportStatus;
+
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class ReportVoteService {
@@ -23,5 +29,31 @@ public class ReportVoteService {
         this.reportVoteRepository = reportVoteRepository;
         this.parkingReportRepository = parkingReportRepository;
         this.userRepository = userRepository;
+    }
+
+    private ParkingReport findEligibleReport(Long reportId, int userId) {
+
+        ParkingReport report = parkingReportRepository.findById(reportId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Parking report not found"));
+
+        if (report.getStatus() != ReportStatus.OPEN) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT, "Voting is not open for this report");
+        }
+
+        if (report.getReporter().getId() == userId) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN, "You cannot vote on your own report");
+        }
+
+        return report;
+    }
+
+    private User findUserOrThrow(int userId) {
+
+        return userRepository.findById(userId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "User not found"));
     }
 }
