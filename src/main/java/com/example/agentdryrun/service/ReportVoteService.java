@@ -38,7 +38,7 @@ public class ReportVoteService {
 
     private ParkingReport findEligibleReport(Long reportId, int userId) {
 
-        ParkingReport report = parkingReportRepository.findById(reportId)
+        ParkingReport report = parkingReportRepository.findByIdForUpdate(reportId)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "Parking report not found"));
 
