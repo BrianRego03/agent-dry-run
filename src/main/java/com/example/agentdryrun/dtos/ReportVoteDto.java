@@ -53,5 +53,5 @@ public class ReportVoteDto {
 
     public Instant getVotedAt() {
         return votedAt;
-    }
+    } 
 }
