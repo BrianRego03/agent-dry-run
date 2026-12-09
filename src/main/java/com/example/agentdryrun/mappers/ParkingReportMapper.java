@@ -9,9 +9,12 @@ import com.example.agentdryrun.dtos.OpenParkingReportDto;
 import com.example.agentdryrun.dtos.ParkingReportDto;
 import com.example.agentdryrun.entity.ParkingReport;
 
+import com.example.agentdryrun.dtos.NearbyParkingReportDto;
+import com.example.agentdryrun.repository.ParkingReportRepository.ReportWithVotingDetailsProjection;
+
 @Mapper(
         componentModel = "spring",
-        uses = {VehicleMapper.class},
+        uses = {VehicleMapper.class,VotingMapper.class},
         nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE
 )
 public interface ParkingReportMapper {
@@ -27,4 +30,15 @@ public interface ParkingReportMapper {
     ParkingReport toEntity(BaseParkingReportRequest request);
 
     OpenParkingReportDto toOpenParkingReportDto(ParkingReport report);
+
+    @Mapping(target = "vehicle", source = "projection")
+    @Mapping(target = "voting", source = "projection")
+    ParkingReportDto toParkingReportDto(
+            ReportWithVotingDetailsProjection projection);
+
+
+    @Mapping(target = "vehicle", source = "projection")
+    @Mapping(target = "voting", source = "projection")
+    NearbyParkingReportDto toNearbyParkingReportDto(
+            ReportWithVotingDetailsProjection projection);
 }
