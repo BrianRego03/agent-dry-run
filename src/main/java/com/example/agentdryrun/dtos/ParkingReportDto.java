@@ -24,10 +24,7 @@ public class ParkingReportDto {
     private ReportStatus status;
     private VerificationStatus verificationStatus;
     private ClearanceStatus clearanceStatus;
-    private long legitVotes;
-    private long bogusVotes;
-    private VoteType myVote;
-    private boolean votingOpen;
+    private VotingSummaryDto voting;
 
     public ParkingReportDto() {
     }
@@ -152,35 +149,11 @@ public class ParkingReportDto {
         this.clearanceStatus = clearanceStatus;
     }
 
-    public long getLegitVotes() {
-        return legitVotes;
+    public VotingSummaryDto getVoting() {
+        return voting;
     }
 
-    public void setLegitVotes(long legitVotes) {
-        this.legitVotes = legitVotes;
-    }
-
-    public long getBogusVotes() {
-        return bogusVotes;
-    }
-
-    public void setBogusVotes(long bogusVotes) {
-        this.bogusVotes = bogusVotes;
-    }
-
-    public VoteType getMyVote() {
-        return myVote;
-    }
-
-    public void setMyVote(VoteType myVote) {
-        this.myVote = myVote;
-    }
-
-    public boolean isVotingOpen() {
-        return votingOpen;
-    }
-
-    public void setVotingOpen(boolean votingOpen) {
-        this.votingOpen = votingOpen;
+    public void setVoting(VotingSummaryDto voting) {
+        this.voting = voting;
     }
 }
