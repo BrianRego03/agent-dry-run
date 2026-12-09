@@ -117,6 +117,10 @@ public interface ParkingReportRepository extends JpaRepository<ParkingReport, Lo
 
         String getColour();
 
+        Instant getVehicleFirstSeenAt();
+
+        Integer getVehicleOffenceCount();
+
         Double getLatitude();
 
         Double getLongitude();
@@ -161,6 +165,8 @@ public interface ParkingReportRepository extends JpaRepository<ParkingReport, Lo
                 v.make AS "make",
                 v.model AS "model",
                 v.colour AS "colour",
+                v.first_seen_at AS "vehicleFirstSeenAt",
+                v.offence_count AS "vehicleOffenceCount",
 
                 p.latitude AS "latitude",
                 p.longitude AS "longitude",
@@ -223,6 +229,8 @@ public interface ParkingReportRepository extends JpaRepository<ParkingReport, Lo
                 v.make AS "make",
                 v.model AS "model",
                 v.colour AS "colour",
+                v.first_seen_at AS "vehicleFirstSeenAt",
+                v.offence_count AS "vehicleOffenceCount",
 
                 p.latitude AS "latitude",
                 p.longitude AS "longitude",
@@ -314,6 +322,8 @@ public interface ParkingReportRepository extends JpaRepository<ParkingReport, Lo
                 v.make AS "make",
                 v.model AS "model",
                 v.colour AS "colour",
+                v.first_seen_at AS "vehicleFirstSeenAt",
+                v.offence_count AS "vehicleOffenceCount",
 
                 p.latitude AS "latitude",
                 p.longitude AS "longitude",
