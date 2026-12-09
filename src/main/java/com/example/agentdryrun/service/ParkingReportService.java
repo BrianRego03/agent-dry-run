@@ -24,6 +24,8 @@ import com.example.agentdryrun.repository.UserRepository;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 
+import com.example.agentdryrun.repository.ParkingReportRepository.ReportWithVotingDetailsProjection;
+
 @Service
 public class ParkingReportService {
     private final ParkingReportRepository parkingReportRepository;
@@ -137,6 +139,61 @@ public class ParkingReportService {
                         report.getDescription(),
                         report.getDistanceMeters(),
                         null))
+                .toList();
+    }
+
+
+    public ParkingReportDto getByIdWithVotingDetails(Long reportId, int userId) {
+
+        ReportWithVotingDetailsProjection projection = parkingReportRepository
+                .findReportWithVotingDetails(reportId, userId)
+                .orElseThrow(() -> new RuntimeException("Parking report not found"));
+
+        return parkingReportMapper.toParkingReportDto(projection);
+    }
+
+    public List<ParkingReportDto> getReportsByReporterWithVotingDetails(
+            int reporterId, int userId) {
+
+        return parkingReportRepository
+                .findMyReportsWithVotingDetails(reporterId, userId)
+                .stream()
+                .map(parkingReportMapper::toParkingReportDto)
+                .toList();
+    }
+
+    public List<NearbyParkingReportDto> getNearbyReportsWithVotingDetails(
+            double latitude,
+            double longitude,
+            double radiusMeters,
+            int limit,
+            int userId) {
+
+        
+        if (latitude < -90 || latitude > 90) {
+            throw new IllegalArgumentException("Invalid latitude");
+        }
+
+        if (longitude < -180 || longitude > 180) {
+            throw new IllegalArgumentException("Invalid longitude");
+        }
+
+        if (radiusMeters <= 0 || radiusMeters > 50000) {
+            throw new IllegalArgumentException(
+                    "Radius must be between 1 and 50000 metres");
+        }
+
+        if (limit < 1 || limit > 100) {
+            throw new IllegalArgumentException(
+                    "Limit must be between 1 and 100");
+        }
+
+
+        return parkingReportRepository
+                .findNearbyReportsWithVotingDetails(
+                        latitude, longitude, radiusMeters, limit, userId)
+                .stream()
+                .map(parkingReportMapper::toNearbyParkingReportDto)
                 .toList();
     }
 
