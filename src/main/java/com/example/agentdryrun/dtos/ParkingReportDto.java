@@ -4,6 +4,7 @@ import com.example.agentdryrun.entity.ClearanceStatus;
 import com.example.agentdryrun.entity.ReportStatus;
 import com.example.agentdryrun.entity.VerificationStatus;
 import com.example.agentdryrun.entity.ViolationType;
+import com.example.agentdryrun.entity.VoteType;
 
 import java.time.Instant;
 
@@ -23,6 +24,10 @@ public class ParkingReportDto {
     private ReportStatus status;
     private VerificationStatus verificationStatus;
     private ClearanceStatus clearanceStatus;
+    private long legitVotes;
+    private long bogusVotes;
+    private VoteType myVote;
+    private boolean votingOpen;
 
     public ParkingReportDto() {
     }
@@ -145,5 +150,37 @@ public class ParkingReportDto {
 
     public void setClearanceStatus(ClearanceStatus clearanceStatus) {
         this.clearanceStatus = clearanceStatus;
+    }
+
+    public long getLegitVotes() {
+        return legitVotes;
+    }
+
+    public void setLegitVotes(long legitVotes) {
+        this.legitVotes = legitVotes;
+    }
+
+    public long getBogusVotes() {
+        return bogusVotes;
+    }
+
+    public void setBogusVotes(long bogusVotes) {
+        this.bogusVotes = bogusVotes;
+    }
+
+    public VoteType getMyVote() {
+        return myVote;
+    }
+
+    public void setMyVote(VoteType myVote) {
+        this.myVote = myVote;
+    }
+
+    public boolean isVotingOpen() {
+        return votingOpen;
+    }
+
+    public void setVotingOpen(boolean votingOpen) {
+        this.votingOpen = votingOpen;
     }
 }
