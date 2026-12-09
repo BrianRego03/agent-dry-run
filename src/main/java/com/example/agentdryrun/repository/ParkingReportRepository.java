@@ -117,9 +117,9 @@ public interface ParkingReportRepository extends JpaRepository<ParkingReport, Lo
 
         String getColour();
 
-        Instant getVehicleFirstSeenAt();
+        Instant getFirstSeenAt();
 
-        Integer getVehicleOffenceCount();
+        Integer getOffenceCount();
 
         Double getLatitude();
 
@@ -145,6 +145,8 @@ public interface ParkingReportRepository extends JpaRepository<ParkingReport, Lo
 
         String getClearanceStatus();
 
+        Boolean getVotingOpen();
+
         Long getLegitVotes();
 
         Long getBogusVotes();
@@ -165,8 +167,8 @@ public interface ParkingReportRepository extends JpaRepository<ParkingReport, Lo
                 v.make AS "make",
                 v.model AS "model",
                 v.colour AS "colour",
-                v.first_seen_at AS "vehicleFirstSeenAt",
-                v.offence_count AS "vehicleOffenceCount",
+                v.first_seen_at AS "firstSeenAt",
+                v.offence_count AS "offenceCount",
 
                 p.latitude AS "latitude",
                 p.longitude AS "longitude",
@@ -180,6 +182,8 @@ public interface ParkingReportRepository extends JpaRepository<ParkingReport, Lo
                 p.status AS "status",
                 p.verification_status AS "verificationStatus",
                 p.clearance_status AS "clearanceStatus",
+
+                (p.status = 'OPEN') AS "votingOpen",
 
                 COALESCE(vs.legit_votes, 0) AS "legitVotes",
                 COALESCE(vs.bogus_votes, 0) AS "bogusVotes",
@@ -229,8 +233,8 @@ public interface ParkingReportRepository extends JpaRepository<ParkingReport, Lo
                 v.make AS "make",
                 v.model AS "model",
                 v.colour AS "colour",
-                v.first_seen_at AS "vehicleFirstSeenAt",
-                v.offence_count AS "vehicleOffenceCount",
+                v.first_seen_at AS "firstSeenAt",
+                v.offence_count AS "offenceCount",
 
                 p.latitude AS "latitude",
                 p.longitude AS "longitude",
@@ -244,6 +248,8 @@ public interface ParkingReportRepository extends JpaRepository<ParkingReport, Lo
                 p.status AS "status",
                 p.verification_status AS "verificationStatus",
                 p.clearance_status AS "clearanceStatus",
+
+                (p.status = 'OPEN') AS "votingOpen",
 
                 COALESCE(vs.legit_votes, 0) AS "legitVotes",
                 COALESCE(vs.bogus_votes, 0) AS "bogusVotes",
@@ -322,8 +328,8 @@ public interface ParkingReportRepository extends JpaRepository<ParkingReport, Lo
                 v.make AS "make",
                 v.model AS "model",
                 v.colour AS "colour",
-                v.first_seen_at AS "vehicleFirstSeenAt",
-                v.offence_count AS "vehicleOffenceCount",
+                v.first_seen_at AS "firstSeenAt",
+                v.offence_count AS "offenceCount",
 
                 p.latitude AS "latitude",
                 p.longitude AS "longitude",
@@ -337,6 +343,8 @@ public interface ParkingReportRepository extends JpaRepository<ParkingReport, Lo
                 p.status AS "status",
                 p.verification_status AS "verificationStatus",
                 p.clearance_status AS "clearanceStatus",
+
+                (p.status = 'OPEN') AS "votingOpen",
 
                 COALESCE(vs.legit_votes, 0) AS "legitVotes",
                 COALESCE(vs.bogus_votes, 0) AS "bogusVotes",
