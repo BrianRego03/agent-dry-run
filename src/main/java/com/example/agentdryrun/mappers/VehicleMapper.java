@@ -8,6 +8,7 @@ import com.example.agentdryrun.dtos.RegisterVehicleRequest;
 import com.example.agentdryrun.dtos.VehicleDto;
 import com.example.agentdryrun.dtos.VehicleLookupDto;
 import com.example.agentdryrun.entity.Vehicle;
+import com.example.agentdryrun.repository.ParkingReportRepository.ReportWithVotingDetailsProjection;
 
 @Mapper(componentModel = "spring", nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
 public interface VehicleMapper {
@@ -19,4 +20,7 @@ public interface VehicleMapper {
 
     @Mapping(target = "openReports", ignore = true)
     VehicleLookupDto toLookupDto(Vehicle vehicle);
+
+    VehicleDto toDto(ReportWithVotingDetailsProjection projection);
+
 }
