@@ -210,5 +210,69 @@ public interface ParkingReportRepository extends JpaRepository<ParkingReport, Lo
     Optional<ReportWithVotingDetailsProjection> findReportWithVotingDetails(
             @Param("reportId") Long reportId,
             @Param("userId") int userId);
+
+
+
+    @Query(value = """
+            SELECT
+                p.report_id AS "reportId",
+                p.reporter_id AS "reporterId",
+
+                v.vehicle_id AS "vehicleId",
+                v.registration_number AS "registrationNumber",
+                v.make AS "make",
+                v.model AS "model",
+                v.colour AS "colour",
+
+                p.latitude AS "latitude",
+                p.longitude AS "longitude",
+                p.reporter_latitude AS "reporterLatitude",
+                p.reporter_longitude AS "reporterLongitude",
+                p.address AS "address",
+                p.violation_type AS "violationType",
+                p.description AS "description",
+                p.reported_at AS "reportedAt",
+                p.submitted_at AS "submittedAt",
+                p.status AS "status",
+                p.verification_status AS "verificationStatus",
+                p.clearance_status AS "clearanceStatus",
+
+                COALESCE(vs.legit_votes, 0) AS "legitVotes",
+                COALESCE(vs.bogus_votes, 0) AS "bogusVotes",
+                vs.my_vote AS "myVote",
+
+                CAST(NULL AS DOUBLE PRECISION) AS "distanceMeters"
+
+            FROM parking_report p
+
+            LEFT JOIN vehicle v
+                ON v.vehicle_id = p.vehicle_id
+
+            LEFT JOIN (
+                SELECT
+                    report_id,
+                    COUNT(*) FILTER (
+                        WHERE vote_type = 'LEGIT'
+                    ) AS legit_votes,
+                    COUNT(*) FILTER (
+                        WHERE vote_type = 'BOGUS'
+                    ) AS bogus_votes,
+                    MAX(
+                        CASE
+                            WHEN user_id = :userId THEN vote_type
+                        END
+                    ) AS my_vote
+                FROM report_vote
+                WHERE vote_status = 'ACTIVE'
+                GROUP BY report_id
+            ) vs ON vs.report_id = p.report_id
+
+            WHERE p.reporter_id = :reporterId
+
+            ORDER BY p.submitted_at DESC
+            """, nativeQuery = true)
+    List<ReportWithVotingDetailsProjection> findMyReportsWithVotingDetails(
+            @Param("reporterId") int reporterId,
+            @Param("userId") int userId);
             
 }
