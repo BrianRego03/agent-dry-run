@@ -76,8 +76,10 @@ public class ParkingReportController {
     @ApiResponse(responseCode = "404", description = "Report not found")
     @ApiResponse(responseCode = "401", description = "Unauthorized")
     @GetMapping("/{id}")
-    public ResponseEntity<ParkingReportDto> getReportById(@PathVariable Long id) {
-        return ResponseEntity.ok(parkingReportService.getById(id));
+    public ResponseEntity<ParkingReportDto> getReportById(@PathVariable Long id,
+        Authentication authentication) {
+        int userId = resolveReporterId(authentication);
+        return ResponseEntity.ok(parkingReportService.getByIdWithVotingDetails(id,userId));
     }
 
     @Operation(summary = "Get my reports", description = "Returns all parking reports submitted by the currently authenticated user")
@@ -86,7 +88,7 @@ public class ParkingReportController {
     @GetMapping("/my")
     public ResponseEntity<List<ParkingReportDto>> getMyReports(Authentication authentication) {
         int reporterId = resolveReporterId(authentication);
-        return ResponseEntity.ok(parkingReportService.getReportsByReporter(reporterId));
+        return ResponseEntity.ok(parkingReportService.getReportsByReporterWithVotingDetails(reporterId,reporterId));
     }
 
 
@@ -97,13 +99,15 @@ public class ParkingReportController {
             @RequestParam double latitude,
             @RequestParam double longitude,
             @RequestParam(defaultValue = "5000") double radiusMeters,
-            @RequestParam(defaultValue = "20") int limit) {
+            @RequestParam(defaultValue = "20") int limit,
+            Authentication authentication) {
+                int userId = resolveReporterId(authentication);
         return ResponseEntity.ok(
-                parkingReportService.getNearbyReports(
+                parkingReportService.getNearbyReportsWithVotingDetails(
                         latitude,
                         longitude,
                         radiusMeters,
-                        limit));
+                        limit,userId));
     }
 
 
