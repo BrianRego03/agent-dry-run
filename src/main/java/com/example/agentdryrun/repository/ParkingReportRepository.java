@@ -274,5 +274,96 @@ public interface ParkingReportRepository extends JpaRepository<ParkingReport, Lo
     List<ReportWithVotingDetailsProjection> findMyReportsWithVotingDetails(
             @Param("reporterId") int reporterId,
             @Param("userId") int userId);
+
+
+    @Query(value = """
+            WITH user_location AS (
+                SELECT CAST(
+                    ST_SetSRID(
+                        ST_MakePoint(:longitude, :latitude),
+                        4326
+                    ) AS geography
+                ) AS location
+            ),
+
+            vote_summary AS (
+                SELECT
+                    report_id,
+                    COUNT(*) FILTER (
+                        WHERE vote_type = 'LEGIT'
+                    ) AS legit_votes,
+                    COUNT(*) FILTER (
+                        WHERE vote_type = 'BOGUS'
+                    ) AS bogus_votes,
+                    MAX(
+                        CASE
+                            WHEN user_id = :userId THEN vote_type
+                        END
+                    ) AS my_vote
+                FROM report_vote
+                WHERE vote_status = 'ACTIVE'
+                GROUP BY report_id
+            )
+
+            SELECT
+                p.report_id AS "reportId",
+                p.reporter_id AS "reporterId",
+
+                v.vehicle_id AS "vehicleId",
+                v.registration_number AS "registrationNumber",
+                v.make AS "make",
+                v.model AS "model",
+                v.colour AS "colour",
+
+                p.latitude AS "latitude",
+                p.longitude AS "longitude",
+                p.reporter_latitude AS "reporterLatitude",
+                p.reporter_longitude AS "reporterLongitude",
+                p.address AS "address",
+                p.violation_type AS "violationType",
+                p.description AS "description",
+                p.reported_at AS "reportedAt",
+                p.submitted_at AS "submittedAt",
+                p.status AS "status",
+                p.verification_status AS "verificationStatus",
+                p.clearance_status AS "clearanceStatus",
+
+                COALESCE(vs.legit_votes, 0) AS "legitVotes",
+                COALESCE(vs.bogus_votes, 0) AS "bogusVotes",
+                vs.my_vote AS "myVote",
+
+                ST_Distance(
+                    p.location,
+                    u.location
+                ) AS "distanceMeters"
+
+            FROM parking_report p
+
+            CROSS JOIN user_location u
+
+            LEFT JOIN vehicle v
+                ON v.vehicle_id = p.vehicle_id
+
+            LEFT JOIN vote_summary vs
+                ON vs.report_id = p.report_id
+
+            WHERE p.location IS NOT NULL
+              AND p.status = 'OPEN'
+              AND ST_DWithin(
+                  p.location,
+                  u.location,
+                  :radiusMeters
+              )
+
+            ORDER BY p.location <-> u.location
+
+            LIMIT :limit
+            """, nativeQuery = true)
+    List<ReportWithVotingDetailsProjection> findNearbyReportsWithVotingDetails(
+            @Param("latitude") double latitude,
+            @Param("longitude") double longitude,
+            @Param("radiusMeters") double radiusMeters,
+            @Param("limit") int limit,
+            @Param("userId") int userId);
             
 }
