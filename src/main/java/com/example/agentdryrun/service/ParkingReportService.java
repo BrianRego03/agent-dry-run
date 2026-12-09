@@ -129,12 +129,14 @@ public class ParkingReportService {
                 limit).stream()
                 .map(report -> new NearbyParkingReportDto(
                         report.getReportId(),
+                        null,
                         report.getLatitude(),
                         report.getLongitude(),
                         report.getAddress(),
                         report.getViolationType(),
                         report.getDescription(),
-                        report.getDistanceMeters()))
+                        report.getDistanceMeters(),
+                        null))
                 .toList();
     }
 
