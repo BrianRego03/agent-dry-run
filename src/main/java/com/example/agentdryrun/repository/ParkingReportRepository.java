@@ -17,6 +17,7 @@ import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import java.time.Instant;
 
 public interface ParkingReportRepository extends JpaRepository<ParkingReport, Long> {
     List<ParkingReport> findByReporterId(int reporterId);
@@ -98,5 +99,55 @@ public interface ParkingReportRepository extends JpaRepository<ParkingReport, Lo
     @Query("SELECT p FROM ParkingReport p WHERE p.reportId = :reportId")
     Optional<ParkingReport> findByIdForUpdate(
             @Param("reportId") Long reportId);
+
+
+    interface ReportWithVotingDetailsProjection {
+
+        Long getReportId();
+
+        Integer getReporterId();
+
+        Long getVehicleId();
+
+        String getRegistrationNumber();
+
+        String getMake();
+
+        String getModel();
+
+        String getColour();
+
+        Double getLatitude();
+
+        Double getLongitude();
+
+        Double getReporterLatitude();
+
+        Double getReporterLongitude();
+
+        String getAddress();
+
+        String getViolationType();
+
+        String getDescription();
+
+        Instant getReportedAt();
+
+        Instant getSubmittedAt();
+
+        String getStatus();
+
+        String getVerificationStatus();
+
+        String getClearanceStatus();
+
+        Long getLegitVotes();
+
+        Long getBogusVotes();
+
+        String getMyVote();
+
+        Double getDistanceMeters();
+    }
             
 }
